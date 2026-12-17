@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gerador de Guia de Aprendizagem e Plano de Ensino</title>
+<style>
+:root{--azul:#1f3864;--azul2:#2f5597;--hdr:#deeaf6;--yel:#ffff00;--in:#e2efda;--borda:#c9d3e0;--fundo:#eef2f7;--texto:#1d2733}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:var(--fundo)}
+header.top{background:var(--azul);color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0;font-weight:600}
+header.top .sub{font-size:12.5px;opacity:.85}
+header.top .acoes{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:inherit;font-size:13.5px;border:1px solid var(--azul2);background:#fff;color:var(--azul);padding:7px 12px;border-radius:6px;cursor:pointer}
+button.prim{background:#f5b800;border-color:#f5b800;color:#1d2733;font-weight:600}
+button:hover{filter:brightness(.95)}
+header.top button{border-color:#fff}
+main{display:grid;grid-template-columns:380px 1fr;gap:0;min-height:calc(100vh - 56px)}
+aside{background:#fff;border-right:1px solid var(--borda);padding:14px 16px 40px;overflow-y:auto;max-height:calc(100vh - 56px);position:sticky;top:0}
+aside h2{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--azul2);margin:18px 0 8px;border-bottom:1px solid var(--borda);padding-bottom:4px}
+aside h2:first-child{margin-top:4px}
+label.f{display:block;font-size:12.5px;font-weight:600;margin:8px 0 3px}
+input[type=text],input[type=number],input[type=date],select,textarea{width:100%;font:inherit;font-size:13.5px;padding:6px 8px;border:1px solid var(--borda);border-radius:5px;background:#fbfcfe}
+textarea{resize:vertical;min-height:60px}
+.lin{display:flex;gap:8px}.lin>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px}
+.chips label{display:flex;align-items:center;gap:4px;cursor:pointer}
+.bimbox{border:1px solid var(--borda);border-radius:6px;padding:8px;margin:6px 0;background:#fafcff}
+.bimbox .t{display:flex;align-items:center;gap:6px;font-weight:600;font-size:13px}
+.bimbox .t small{font-weight:400;color:#5a6575;margin-left:auto}
+.bimbox .lin{margin-top:4px}
+.bimbox label{font-size:11.5px;color:#4a5565}
+.dica{font-size:12px;color:#5a6575;line-height:1.4;margin:4px 0}
+.aviso{font-size:12.5px;background:#fff4d6;border:1px solid #f0d58a;border-radius:6px;padding:8px;margin:8px 0}
+#area{padding:20px;overflow-x:auto}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;position:sticky;top:0;background:var(--fundo);padding:6px 0;z-index:5}
+.nav a{font-size:12.5px;text-decoration:none;color:var(--azul);background:#fff;border:1px solid var(--borda);padding:4px 9px;border-radius:14px}
+/* ===== documento ===== */
+.folha{background:#fff;width:1060px;margin:0 auto 24px;padding:18px 22px;box-shadow:0 1px 6px rgba(0,0,0,.12)}
+.doc{width:100%;border-collapse:collapse;table-layout:fixed;font-family:"Bookman Old Style","Bookman",Georgia,serif;color:#000}
+.doc td{border:1px solid #000;padding:4px 6px;vertical-align:middle;font-size:12px;white-space:pre-wrap;word-wrap:break-word}
+.doc .grossa{border-width:2px}
+.doc .logo{background:var(--hdr);padding:8px 10px}
+.cab{display:flex;align-items:center;gap:14px;min-height:60px}
+.cab img{max-height:90px;max-width:220px}
+.cab .ct{flex:1;text-align:center;font-weight:bold;line-height:1.35;white-space:pre-wrap}
+.cab .ct .l0{font-size:14px}.cab .ct .l1{font-size:12px}
+.doc .tit{text-align:center;font-weight:bold;font-size:15px}
+.doc .lbl{background:var(--hdr);text-align:center;font-weight:bold;font-size:11px}
+.doc .val{text-align:center;font-weight:bold;font-size:12.5px;height:30px}
+.doc .sec{background:var(--yel);text-align:center;font-weight:bold;font-size:13px}
+.doc .txt{font-family:Arial,sans-serif;font-size:11.5px;text-align:justify;vertical-align:top}
+.doc .sem td{font-family:Arial,sans-serif;font-size:11.5px;vertical-align:middle}
+.doc .sem td.d{text-align:center}
+.doc .num{text-align:center;width:46px}
+.doc [contenteditable]:hover{outline:1px dashed #7aa7e0;outline-offset:-2px}
+.doc [contenteditable]:focus{outline:2px solid #2f5597;outline-offset:-2px;background:#fbfdff}
+.doc td.temops{position:relative}
+.doc td.temops>div{min-height:1.2em;outline:none}
+.doc td.tl{vertical-align:top;text-align:left}
+.ops{position:absolute;right:-78px;top:50%;transform:translateY(-50%);display:none;gap:3px}
+.doc tr:hover .ops{display:flex}
+.ops button{padding:1px 6px;font-size:12px}
+.vazio{color:#888;font-style:italic}
+.quebra{page-break-after:always;break-after:page}
+@media (max-width:900px){main{grid-template-columns:1fr}aside{position:static;max-height:none}}
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff}
+  header.top,aside,.nav,.ops,.naoimprime{display:none!important}
+  main{display:block}#area{padding:0}
+  .folha{box-shadow:none;margin:0;padding:0;width:100%}
+  .doc td{font-size:10.5px}
+  .doc [contenteditable]{outline:none!important}
+  tr{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>Gerador de Guia de Aprendizagem e Plano de Ensino</h1>
+    <div class="sub">Currículo Priorizado 2026 · tudo roda no navegador, nada é enviado nem fica salvo</div>
+  </div>
+  <div class="acoes">
+    <button class="prim" id="bXlsx" title="Planilha no formato oficial, com uma aba por documento">Baixar Excel (.xlsx)</button>
+    <button id="bPrint" title="Na janela de impressão, escolha Salvar como PDF">Imprimir / PDF</button>
+    <button id="bSalvar" title="Guarda as escolhas num arquivo pequeno para reabrir depois">Salvar dados</button>
+    <button id="bAbrir">Abrir dados</button>
+    <input type="file" id="fAbrir" accept=".json,application/json" hidden>
+  </div>
+</header>
+<main>
+<aside id="form">
+  <h2>1. Identificação</h2>
+  <label class="f" for="iProf">Professor(a)</label>
+  <input type="text" id="iProf" placeholder="Nome completo">
+  <div class="lin">
+    <div><label class="f" for="iSeg">Segmento</label><select id="iSeg"></select></div>
+    <div><label class="f" for="iAno">Ano/Série</label><select id="iAno"></select></div>
+  </div>
+  <label class="f" for="iComp">Componente curricular</label>
+  <select id="iComp"></select>
+  <label class="f">Turma(s)</label>
+  <div class="chips" id="iTurmas"></div>
+  <input type="text" id="iTurmasOutras" placeholder="Outras turmas (separe por vírgula)" style="margin-top:6px">
+  <label class="f" for="iAnoLetivo">Ano letivo</label>
+  <input type="number" id="iAnoLetivo" min="2020" max="2100" style="max-width:120px">
+
+  <h2>Cabeçalho da escola</h2>
+  <p class="dica">Aparece no topo de todos os documentos. Deixe em branco o que não quiser mostrar.</p>
+  <label class="f" for="iRede">Secretaria / rede de ensino</label>
+  <input type="text" id="iRede">
+  <label class="f" for="iDiretoria">Diretoria de Ensino</label>
+  <input type="text" id="iDiretoria" placeholder="Ex.: Diretoria de Ensino – Região ...">
+  <label class="f" for="iEscola">Nome da escola</label>
+  <input type="text" id="iEscola" placeholder="Ex.: E.E. ...">
+  <label class="f" for="iEndereco">Endereço e contato</label>
+  <input type="text" id="iEndereco" placeholder="Rua, nº – bairro – CEP – telefone">
+  <label class="f">Logo (opcional)</label>
+  <div class="lin"><button type="button" id="bLogo">Escolher imagem…</button><button type="button" id="bLogoTirar">Sem logo</button></div>
+  <input type="file" id="iLogo" accept="image/png,image/jpeg" hidden>
+
+  <h2>2. Bimestres e calendário</h2>
+  <p class="dica">Marque os bimestres que quer gerar. Cada um vira um <b>Plano de Ensino</b> e um <b>Guia de Aprendizagem</b>. Com as datas de início e fim, as semanas do cronograma se preenchem sozinhas.</p>
+  <div id="iBims"></div>
+
+  <h2>3. Plano de Ensino</h2>
+  <label class="f">Competências socioemocionais</label>
+  <div class="chips" id="iSocio"></div>
+  <label class="f">Temas transversais</label>
+  <div class="chips" id="iTemas"></div>
+
+  <h2>4. Estratégias e avaliação</h2>
+  <label class="f" for="iEst">Estratégias didáticas</label>
+  <textarea id="iEst" rows="4"></textarea>
+  <label class="f" for="iDif">Estratégias diferenciadas (Educação Especial)</label>
+  <textarea id="iDif" rows="4"></textarea>
+  <label class="f">Atividades complementares</label>
+  <div class="chips" id="iAtiv"></div>
+  <input type="text" id="iAtivOutras" placeholder="Outras (separe por ponto e vírgula)" style="margin-top:6px">
+  <label class="f">Critérios de avaliação</label>
+  <div class="chips" id="iCrit" style="flex-direction:column"></div>
+  <input type="text" id="iCritOutras" placeholder="Outros (separe por ponto e vírgula)" style="margin-top:6px">
+  <label class="f" for="iObs">Observações / Outros</label>
+  <textarea id="iObs" rows="2"></textarea>
+
+  <h2>5. Referências</h2>
+  <label class="f" for="iRefProf">Para o professor</label>
+  <textarea id="iRefProf" rows="5"></textarea>
+  <label class="f" for="iRefAlu">Para os alunos</label>
+  <textarea id="iRefAlu" rows="4"></textarea>
+  <button type="button" id="bRefPadrao" style="margin-top:6px">Restaurar referências padrão</button>
+
+  <div class="aviso">Depois de escolher, <b>clique em qualquer texto do documento</b> à direita para ajustar (aulas, habilidades, datas, justificativa). Passe o mouse numa semana para inserir uma linha (feriado, replanejamento, avaliação) ou apagá-la. Se mudar o componente, o ano ou as datas, as aulas daquele bimestre são recalculadas.</div>
+</aside>
+<section id="area">
+  <div class="nav" id="nav"></div>
+  <div id="docs"></div>
+</section>
+</main>
+<script>
+/*__DATA__*/
+/*__XLSX__*/
+/*__APP__*/
+</script>
+</body>
+</html>
